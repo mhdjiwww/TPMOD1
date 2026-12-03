@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Sapa Menggunakan AJAX dan PHP</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background-color: #ffffff;
+            padding: 32px 28px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1f2937;
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 24px;
+            line-height: 1.35;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #007bff;
+        }
+
+        .btn-wrapper {
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        h3 {
+            text-align: center;
+            color: #111827;
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+
+        .respon-box {
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            color: #374151;
+            transition: all 0.2s ease;
+        }
+
+        .respon-box.error {
+            background-color: #fef2f2;
+            border-color: #f87171;
+            color: #dc2626;
+        }
+
+        .respon-box.success {
+            background-color: #f0fdf4;
+            border-color: #86efac;
+            color: #15803d;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Form Sapa Menggunakan AJAX dan PHP</h2>
+
+        <label for="nama">Masukkan Nama Anda:</label>
+        <input type="text" id="nama" name="nama" placeholder="Contoh: Alex">
+
+        <div class="btn-wrapper">
+            <button type="button" id="btnKirim">Kirim</button>
+        </div>
+
+        <h3>Respon Server:</h3>
+        <div id="respon" class="respon-box">Menunggu input...</div>
+    </div>
+
+    <script>
+        const inputNama = document.getElementById('nama');
+        const btnKirim = document.getElementById('btnKirim');
+        const boxRespon = document.getElementById('respon');
+
+        function kirimData() {
+            const formData = new URLSearchParams();
+            formData.append('nama', inputNama.value);
+
+            fetch('server.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: formData.toString()
+            })
+            .then(async (response) => {
+                const hasil = await response.text();
+                boxRespon.textContent = hasil;
+
+                if (response.ok) {
+                    boxRespon.className = 'respon-box success';
+                } else {
+                    boxRespon.className = 'respon-box error';
+                }
+            })
+            .catch(() => {
+                boxRespon.textContent = 'Gagal terhubung ke server.';
+                boxRespon.className = 'respon-box error';
+            });
+        }
+
+        btnKirim.addEventListener('click', kirimData);
+
+        // Mendukung pengiriman saat menekan tombol Enter di kolom input
+        inputNama.addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                kirimData();
+            }
+        });
+    </script>
+
+</body>
+</html>
